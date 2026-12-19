@@ -10,7 +10,9 @@ import {
 import './style.css';
 import './emerald-city.css';
 import './saudi-modern.css';
-import { ProfessionalBanner, SaudiHero, ServiceIcon, ServicesGrid, Wordmark } from './saudi-modern';
+import './experience.css';
+import './experience.js';
+import { GulfNetwork, ProfessionalBanner, SaudiHero, ServiceIcon, ServicesGrid, Wordmark } from './saudi-modern';
 import {MemberAvatar, MemberProfile, MemberProfileDialog, PaymentConfirmations, ProfileCloseButton, ReputationBadge, VerifiedBadge} from './member-profile';
 import { isSupabaseConfigured, supabase } from './supabaseClient';
 import { isNativeApp, mobileCallback, startGoogleSignIn, watchMobileAuth } from './mobile/auth.mjs';
@@ -947,6 +949,7 @@ function App() {
         {entryStep==='role' && publicPage==='home' && <SaudiHero isAr={isAr} onBrowse={()=>openPublicPage('categories')} onJoin={joinProfessional}/>}
         {entryStep==='role' && ['home','categories'].includes(publicPage) &&
           <ServicesGrid isAr={isAr} categories={categories} directory={publicPage==='categories'} query={entrySearch} setQuery={setEntrySearch} onBrowse={()=>openPublicPage('categories')} onSelect={selectPublicService}/>}
+        {entryStep==='role' && publicPage==='home' && <GulfNetwork isAr={isAr}/>}
         {entryStep==='role' && publicPage==='home' && <ProfessionalBanner isAr={isAr} onJoin={joinProfessional}/>}
         {entryStep==='role' && publicPage==='professional' && <div className="saudi-info">
           <section className="entry-content-section">

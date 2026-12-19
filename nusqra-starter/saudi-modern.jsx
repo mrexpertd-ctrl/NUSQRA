@@ -88,6 +88,21 @@ export function ServicesGrid({ isAr, categories, directory, query = '', setQuery
   </section>;
 }
 
+export function GulfNetwork({ isAr }) {
+  const points = isAr
+    ? ['واجهة عربية وإنجليزية كاملة', 'اتفاق مباشر بين العميل والمحترف', 'محادثات خاصة حول المشروع']
+    : ['Full Arabic and English experience', 'Direct agreements between customer and professional', 'Private conversations about the project'];
+  return <section className="saudi-network" aria-labelledby="saudi-network-title">
+    <div className="saudi-network-copy">
+      <span className="saudi-network-eyebrow">{isAr ? 'صُمّمت للخليج' : 'BUILT FOR THE GULF'}</span>
+      <h2 id="saudi-network-title">{isAr ? 'سوق واحد يربط المنطقة' : 'One marketplace, connected across the region'}</h2>
+      <p>{isAr ? 'تنطلق نسقرا من المملكة العربية السعودية، وتتسع لتخدم العملاء والمحترفين في دول الخليج بالعربية والإنجليزية.' : 'NUSQRA starts in Saudi Arabia and is designed to serve customers and professionals across the Gulf, in Arabic and English.'}</p>
+      <ul>{points.map(text => <li key={text}><ShieldCheck size={19} strokeWidth={1.7} aria-hidden="true"/>{text}</li>)}</ul>
+    </div>
+    <div className="saudi-network-stage" aria-hidden="true"/>
+  </section>;
+}
+
 export function ProfessionalBanner({ isAr, onJoin }) {
   return <section className="saudi-banner">
     <div><h2>{isAr ? 'قدّم خدماتك على نسقرا' : 'Offer your services on NUSQRA'}</h2>
