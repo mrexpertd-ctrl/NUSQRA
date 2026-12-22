@@ -1,29 +1,25 @@
 import React, {useEffect, useRef} from 'react';
-import {BadgeCheck, MapPin, Star, Trophy, UserRound, X} from 'lucide-react';
+import {BadgeCheck, MapPin, Star, UserRound, X} from 'lucide-react';
 import './member-profile.css';
-import {frameMilestones, maxProfileLevel, profileProgress, starMilestones} from './profile-progression.mjs';
-import bronzeFrame from './assets/profile-frames/bronze.webp';
-import silverFrame from './assets/profile-frames/silver.webp';
-import goldFrame from './assets/profile-frames/gold.webp';
-import diamondFrame from './assets/profile-frames/diamond.webp';
-import emeraldFrame from './assets/profile-frames/emerald.webp';
+import {profileProgress, sellerLevels, staffFrameTiers} from './profile-progression.mjs';
+import newFrame from './assets/profile-frames/new.svg';
+import level1Frame from './assets/profile-frames/level1.svg';
+import level2Frame from './assets/profile-frames/level2.svg';
+import topFrame from './assets/profile-frames/top.svg';
 
-const frameImages = {
-  bronze: bronzeFrame, silver: silverFrame, gold: goldFrame,
-  diamond: diamondFrame, emerald: emeraldFrame,
-};
+const frameImages = {new: newFrame, level1: level1Frame, level2: level2Frame, top: topFrame};
+const rank = tier => sellerLevels.findIndex(level => level.tier === tier);
 
 export function ReputationBadge({reputation, isAr}) {
-  const progress = profileProgress(reputation?.completed_tasks);
-  if (!progress?.frame) return null;
-  const {frame, level} = progress;
-  return <span className={`member-badge member-${frame.tier}`}>
-    {isAr ? `المستوى ${level}` : `Level ${level}`} · {frame.names[Number(isAr)]}
-  </span>;
+  const progress = profileProgress(reputation?.completed_projects);
+  if (!progress?.orders) return null;
+  return <span className={`member-badge member-${progress.level.tier}`}>{progress.level.names[Number(isAr)]}</span>;
 }
 
 export function MemberAvatar({url, reputation, staffTier}) {
-  const tier = profileProgress(reputation?.completed_tasks)?.frame?.tier || staffTier;
+  const earned = profileProgress(reputation?.completed_projects)?.level.tier;
+  const awarded = staffFrameTiers[staffTier];
+  const tier = rank(awarded) > rank(earned) ? awarded : earned;
   const frame = frameImages[tier];
   return <span className={`member-avatar${frame ? ' member-avatar-framed' : ''}`}>
     {url ? <img className="member-avatar-photo" src={url} alt=""/> : <UserRound className="member-avatar-photo" aria-hidden="true"/>}
@@ -31,35 +27,19 @@ export function MemberAvatar({url, reputation, staffTier}) {
   </span>;
 }
 
-function ProfileProgress({progress, isAr, onEdit}) {
+function ProfileProgress({progress, isAr}) {
+  const {orders, level, next} = progress;
+  const percent = next ? (orders - level.orders) / (next.orders - level.orders) * 100 : 100;
   return <section className="member-card member-section member-progress">
-    <h2>{isAr ? 'تقدم الملف الشخصي' : 'Profile progress'}</h2>
-    <p>{progress.level
-      ? (isAr ? `المستوى ${progress.level} من ${maxProfileLevel}` : `Level ${progress.level} of ${maxProfileLevel}`)
-      : (isAr ? 'أكمل أول مهمة للوصول إلى المستوى 1.' : 'Complete your first task to reach Level 1.')}</p>
-    <progress value={progress.level} max={maxProfileLevel} aria-label={isAr ? 'تقدم المستوى' : 'Level progress'}/>
-    <p>{isAr ? `المهام المكتملة: ${progress.tasks}` : `Completed tasks: ${progress.tasks}`}</p>
-    {progress.stars > 0 && <div className="member-stars">
-      <span className="member-star-icons" aria-hidden="true">
-        {Array.from({length: progress.stars}, (_, index) => <Star key={index} size={16} fill="currentColor"/>)}
-      </span>
-      <span>{isAr ? `نجوم الإنجاز: ${progress.stars} من 7` : `Task stars: ${progress.stars} of 7`}</span>
-    </div>}
-    {progress.trusted && <p className="member-progress-award">
-      <Trophy size={17} aria-hidden="true"/>
-      <strong>{isAr ? 'جائزة إكمال 50 مهمة' : '50-task achievement award'}</strong>
-    </p>}
-    {onEdit && <details className="member-tier-guide">
-      <summary>{isAr ? 'مستويات الإطارات والنجوم' : 'Frame and star milestones'}</summary>
-      <p>{isAr ? 'تُحسب كل مهمة مكتملة مرة واحدة لكل من العميل والمحترف.' : 'Each completed task counts once for the client and once for the professional.'}</p>
-      <ul>
-        {frameMilestones.map((frame, index) => {
-          const last = (frameMilestones[index + 1]?.level ?? maxProfileLevel + 1) - 1;
-          return <li key={frame.tier}>{frame.names[Number(isAr)]} · {isAr ? 'المستويات' : 'Levels'} {frame.level}–{last}</li>;
-        })}
-      </ul>
-      <p>{isAr ? 'عتبات النجوم من 1 إلى 7 حسب المهام المكتملة' : 'Stars 1 through 7 unlock at these completed-task totals'} · {starMilestones.join(' / ')}</p>
-    </details>}
+    <h2>{isAr ? 'مستوى البائع' : 'Seller level'} · {level.names[Number(isAr)]}</h2>
+    <p>{isAr ? `الطلبات المكتملة: ${orders}` : `Completed orders: ${orders}`}</p>
+    <progress value={percent} max={100} aria-label={isAr ? 'تقدم المستوى' : 'Level progress'}/>
+    <p>{next
+      ? (isAr ? `باقي ${next.orders - orders} للوصول إلى ${next.names[1]}` : `${next.orders - orders} more to reach ${next.names[0]}`)
+      : (isAr ? 'أعلى مستوى' : 'Highest level')}</p>
+    <ul className="fresh-levels">{sellerLevels.map(item => <li key={item.tier} className={orders >= item.orders ? undefined : 'locked'}>
+      <img src={frameImages[item.tier]} alt=""/><span>{item.names[Number(isAr)]}</span><small>{item.orders}+</small>
+    </li>)}</ul>
   </section>;
 }
 
@@ -82,8 +62,8 @@ function SkillStars({reputation, isAr}) {
 export function MemberProfile({person, reputation, isAr, country, professional, customer, portfolio = [], skills = [], onEdit}) {
   const distinctions = person.profile_distinctions;
   const years = professional?.years_experience;
-  const progress = profileProgress(reputation?.completed_tasks);
-  const staffFrame = frameMilestones.find(frame => frame.tier === distinctions?.tier);
+  const progress = profileProgress(reputation?.completed_projects);
+  const staffFrame = sellerLevels.find(level => level.tier === staffFrameTiers[distinctions?.tier]);
   return <article className="member-profile">
     <section className="member-card">
       <div className="member-cover">{person.cover_url && <img src={person.cover_url} alt=""/>}</div>
@@ -97,7 +77,6 @@ export function MemberProfile({person, reputation, isAr, country, professional, 
         {(professional?.city || country) && <p className="member-location"><MapPin size={15} aria-hidden="true"/>{[professional?.city, country].filter(Boolean).join(' · ')}</p>}
         <div className="member-badges">
           {distinctions?.verified && <VerifiedBadge isAr={isAr}/>}
-          {progress?.trusted && <span className="member-verified"><BadgeCheck size={17} aria-hidden="true"/>{isAr?'عضو موثوق · 50 مهمة مكتملة':'Trusted member · 50 tasks completed'}</span>}
           {staffFrame && <span className={`member-badge member-${staffFrame.tier}`}>{isAr?'إطار من فريق نسقرا':'Staff-awarded frame'} · {staffFrame.names[Number(isAr)]}</span>}
           <ReputationBadge reputation={reputation} isAr={isAr}/>
         </div>
@@ -108,7 +87,7 @@ export function MemberProfile({person, reputation, isAr, country, professional, 
         {professional && <SkillStars reputation={reputation} isAr={isAr}/>}
       </div>
     </section>
-    {progress && (onEdit || progress.level > 0) && <ProfileProgress progress={progress} isAr={isAr} onEdit={onEdit}/>}
+    {professional && progress && <ProfileProgress progress={progress} isAr={isAr}/>}
     {(professional?.about || person.bio) && <section className="member-card member-section">
       <h2>{isAr?'نبذة':'About'}</h2><p>{professional?.about || person.bio}</p>
     </section>}

@@ -10,6 +10,7 @@ import {
 import './style.css';
 import './emerald-city.css';
 import './saudi-modern.css';
+import './fresh.css';
 import { ProfessionalBanner, SaudiHero, ServiceIcon, ServicesGrid, Wordmark } from './saudi-modern';
 import {MemberAvatar, MemberProfile, MemberProfileDialog, PaymentConfirmations, ProfileCloseButton, ReputationBadge, VerifiedBadge} from './member-profile';
 import { isSupabaseConfigured, supabase } from './supabaseClient';

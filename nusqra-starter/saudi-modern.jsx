@@ -1,10 +1,13 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   ArrowDownRight, BriefcaseBusiness, Car, CodeXml, Factory, GraduationCap,
   Grid2X2, Hammer, HardHat, HeartPulse, Megaphone, Monitor, PartyPopper,
   Search, ShieldCheck, Truck, UserRound, Users, Wallet, FileText, Zap
 } from 'lucide-react';
-import skyline from './riyadh-skyline.webp';
+import carPhoto from './assets/hero/car.jpg';
+import housePhoto from './assets/hero/house.jpg';
+import loadPhoto from './assets/hero/load.jpg';
+import mark from './nusqra-symbol.svg';
 
 const services = [
   ['business-services', 'Professional consulting', 'الاستشارات المهنية', Users],
@@ -32,24 +35,47 @@ export function ServiceIcon({ slug, size = 25 }) {
 
 export function Wordmark() {
   return <span className="saudi-wordmark">
-    <strong lang="ar" dir="rtl">نُسقرا</strong>
-    <small lang="en" dir="ltr">NUSQRA</small>
+    <img src={mark} alt="" width="38" height="38"/>
+    <strong lang="en" dir="ltr">nusqra</strong>
   </span>;
+}
+
+const slides = [
+  [carPhoto, 'Car broke down?', 'سيارتك تعطلت؟', 'Find a mechanic', 'ابحث عن ميكانيكي'],
+  [housePhoto, 'Building a house?', 'تبني بيتك؟', 'Get offers from builders', 'استقبل عروض المقاولين'],
+  [loadPhoto, 'Heavy load?', 'حمولة ثقيلة؟', 'Loading and unloading crews', 'عمال تحميل وتنزيل'],
+];
+
+function HeroSlider({ isAr }) {
+  const [index, setIndex] = useState(0);
+  const touch = useRef(null);
+  const go = step => setIndex(i => (i + step + slides.length) % slides.length);
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+    const timer = setTimeout(() => go(1), 4000);
+    return () => clearTimeout(timer);
+  }, [index]);
+  return <div className="fresh-slider" dir="ltr"
+    onTouchStart={e => { touch.current = e.touches[0].clientX; }}
+    onTouchEnd={e => { const d = e.changedTouches[0].clientX - touch.current; if (Math.abs(d) > 40) go(d < 0 ? 1 : -1); }}>
+    <div className="fresh-track" style={{ transform: `translateX(-${index * 100}%)` }}>
+      {slides.map(([photo, en, ar, subEn, subAr]) => <figure key={en}>
+        <img src={photo} alt=""/>
+        <figcaption dir={isAr ? 'rtl' : 'ltr'}><strong>{isAr ? ar : en}</strong><span>{isAr ? subAr : subEn}</span></figcaption>
+      </figure>)}
+    </div>
+    <div className="fresh-dots">{slides.map((slide, i) => <button type="button" key={slide[1]} aria-label={`${i + 1}`} aria-current={i === index} onClick={() => setIndex(i)}/>)}</div>
+  </div>;
 }
 
 export function SaudiHero({ isAr, onBrowse, onJoin }) {
   return <>
-    <section className="saudi-hero">
-      <div className="saudi-hero-inner">
-        <div className="saudi-hero-copy">
-          <h1>{isAr ? 'منصة الخدمات المهنية في المملكة العربية السعودية' : 'Professional services in Saudi Arabia'}</h1>
-          <p>{isAr ? 'تواصل مع المحترفين، وقارن العروض، واعثر على الخدمة المناسبة لمشروعك.' : 'Connect with professionals, compare proposals, and find the right service for your project.'}</p>
-          <div className="saudi-hero-actions">
-            <button className="saudi-primary" type="button" onClick={onBrowse}><Search size={19}/>{isAr ? 'ابحث عن خدمة' : 'Find a service'}</button>
-            <button className="saudi-outline" type="button" onClick={onJoin}><UserRound size={19}/>{isAr ? 'انضم كمحترف' : 'Join as a professional'}</button>
-          </div>
-        </div>
-        <div className="saudi-city"><img src={skyline} width="752" height="397" alt={isAr ? 'أفق مدينة الرياض وبرج المملكة' : 'Riyadh skyline and Kingdom Centre'} fetchPriority="high"/></div>
+    <section className="fresh-hero">
+      <HeroSlider isAr={isAr}/>
+      <h1>{isAr ? 'ما الذي تحتاج إنجازه اليوم؟' : 'What do you need done today?'}</h1>
+      <div className="fresh-roles">
+        <button type="button" onClick={onBrowse}><Search size={26}/><strong>{isAr ? 'ابحث عن محترف' : 'Find a professional'}</strong><small>{isAr ? 'عندي عمل وأريد من ينجزه' : 'I have a job to get done'}</small></button>
+        <button type="button" onClick={onJoin}><UserRound size={26}/><strong>{isAr ? 'كن محترفاً' : 'Become a professional'}</strong><small>{isAr ? 'أريد أن أعمل وأكسب' : 'I want to work and earn'}</small></button>
       </div>
     </section>
     <div className="saudi-benefits" aria-label={isAr ? 'مزايا نسقرا' : 'NUSQRA benefits'}>
