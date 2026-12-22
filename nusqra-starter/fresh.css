@@ -37,3 +37,24 @@
 .member-level2{--tier-ink:#1d4ed8;--tier-paper:#e8efff}
 .member-top{--tier-ink:#6f4b13;--tier-paper:#f9efd3}
 @media(prefers-reduced-motion:reduce){.fresh-track{transition:none}}
+
+/* Signed-in screens */
+html body .saudi-account-site{background:radial-gradient(70% 30% at 100% 0,#b9f3d8,transparent),var(--saudi-paper)!important}
+html body .saudi-account-site :is(.marketplace-panel,.job-card,.market-form,.proposal-card,.professional-directory-card,.professional-onboarding-card,.account-card,.member-card,.chat-panel,.support-panel,.saudi-category-card,.feature,.market-empty){background:#fff!important;border:0!important;border-radius:26px!important;box-shadow:0 10px 30px -16px #0b2a1f55!important}
+html body .saudi-account-site :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea){border:1px solid #dbe6e0!important;border-radius:14px!important;background:#fff!important;color:#0b1f18!important}
+html body .saudi-account-site .btn{border-radius:40px!important}
+html body .saudi-account-site .btn.primary{background:linear-gradient(110deg,#06684a,#0fae75)!important;border:0!important;color:#fff!important}
+html body .saudi-account-site .saudi-category-card.is-selected{outline:3px solid #0fae75}
+
+/* Bottom menu on phones */
+.fresh-tabs{display:none}
+@media(max-width:760px){
+  .fresh-tabs{position:fixed;z-index:40;inset:auto 10px calc(10px + env(safe-area-inset-bottom));display:flex;justify-content:space-around;padding:8px;border-radius:24px;background:#0b1f18;box-shadow:0 12px 30px #0b1f1855}
+  .fresh-tabs button{display:grid;justify-items:center;gap:2px;min-width:58px;padding:5px 6px;border:0;border-radius:14px;background:none;color:#9dbdb0;font-size:11px;cursor:pointer}
+  .fresh-tabs button[aria-current="page"]{background:#ffc94d;color:#1b1500}
+  .saudi-public{padding-bottom:92px}
+}
+html body .saudi-account-site :is(.marketplace-panel,.job-card,.market-form,.proposal-card,.professional-directory-card,.professional-onboarding-card,.account-card,.chat-panel,.support-panel,.market-empty) :is(h1,h2,h3,h4,p,span,strong,small,label,li,dt,dd){color:#0b1f18!important;-webkit-text-fill-color:currentColor!important}
+html body .saudi-account-site :is(.marketplace-section,.category-section,.member-page){background:transparent!important}
+html body .saudi-account-site :is(.market-empty){box-shadow:none!important;background:#f4f7f2!important}
+html body .saudi-account-site .market-empty,html body .saudi-account-site .market-empty *{color:#0b1f18!important;-webkit-text-fill-color:#0b1f18!important}

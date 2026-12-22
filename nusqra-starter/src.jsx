@@ -5,7 +5,7 @@ import { createRoot } from 'react-dom/client';
 import {
   Globe2, ShieldCheck, Users, ArrowRight, ArrowLeft, Crown, Menu, X, Search, Clock3,
   BriefcaseBusiness, LogOut, UserRound, CheckCircle2, LoaderCircle,
-  MessageCircle, Send, Check, XCircle, RefreshCw, Eye, EyeOff
+  MessageCircle, Send, Check, XCircle, RefreshCw, Eye, EyeOff, Home, LayoutGrid
 } from 'lucide-react';
 import './style.css';
 import './emerald-city.css';
@@ -1299,6 +1299,10 @@ function App() {
         </section>
       </MemberProfileDialog>}
     </main>
+    <nav className="fresh-tabs" aria-label={isAr?'القائمة السفلية':'Bottom menu'}>
+      {[['home', Home, isAr?'الرئيسية':'Home'], ['categories', LayoutGrid, isAr?'الخدمات':'Services'], ['marketplace', BriefcaseBusiness, isProfessional?(isAr?'الأعمال':'Jobs'):(isAr?'طلباتي':'Requests')], ['messages', MessageCircle, isAr?'المحادثة':'Chat'], ['profile', UserRound, isAr?'حسابي':'Profile']].map(([key, Icon, label]) =>
+        <button type="button" key={key} aria-current={page===key?'page':undefined} onClick={()=>key==='profile'?openOwnProfile():navigatePage(key)}><Icon size={21}/>{label}</button>)}
+    </nav>
     <footer className="saudi-footer"><Wordmark/><small>© {new Date().getFullYear()} NUSQRA</small></footer>
     {authMode && <div className="auth-backdrop" role="presentation" onMouseDown={e=>{if(e.target===e.currentTarget){setAuthMode(null);setError('')}}}>
       <section className="auth-dialog" role="dialog" aria-modal="true" aria-label={authMode==='register'?t.create:t.welcome}>
