@@ -11,6 +11,7 @@ import './style.css';
 import './emerald-city.css';
 import './saudi-modern.css';
 import './fresh.css';
+import './market.css';
 import { ProfessionalBanner, SaudiHero, ServiceIcon, ServicesGrid, Wordmark } from './saudi-modern';
 import {MemberAvatar, MemberProfile, MemberProfileDialog, PaymentConfirmations, ProfileCloseButton, ReputationBadge, VerifiedBadge} from './member-profile';
 import { isSupabaseConfigured, supabase } from './supabaseClient';
@@ -945,7 +946,7 @@ function App() {
         </div>
       </header>
       <main className={entryStep==='auth' ? 'saudi-auth' : undefined}>
-        {entryStep==='role' && publicPage==='home' && <SaudiHero isAr={isAr} onBrowse={()=>openPublicPage('categories')} onJoin={joinProfessional}/>}
+        {entryStep==='role' && publicPage==='home' && <SaudiHero isAr={isAr} onBrowse={()=>openPublicPage('categories')} onJoin={joinProfessional} onSelect={selectPublicService}/>}
         {entryStep==='role' && ['home','categories'].includes(publicPage) &&
           <ServicesGrid isAr={isAr} categories={categories} directory={publicPage==='categories'} query={entrySearch} setQuery={setEntrySearch} onBrowse={()=>openPublicPage('categories')} onSelect={selectPublicService}/>}
         {entryStep==='role' && publicPage==='home' && <ProfessionalBanner isAr={isAr} onJoin={joinProfessional}/>}
@@ -1075,7 +1076,7 @@ function App() {
     </header>
     <main>
       {page === 'home' && <>
-        <SaudiHero isAr={isAr} onBrowse={()=>navigatePage('categories')} onJoin={()=>{setActiveRole('professional');window.localStorage.setItem('nusqra-active-role','professional');navigatePage('categories');}}/>
+        <SaudiHero isAr={isAr} onBrowse={()=>navigatePage('categories')} onJoin={()=>{setActiveRole('professional');window.localStorage.setItem('nusqra-active-role','professional');navigatePage('categories');}} onSelect={openEntryCategory}/>
         <ServicesGrid isAr={isAr} categories={categories} onBrowse={()=>navigatePage('categories')} onSelect={openEntryCategory}/>
       </>}
       {page === 'categories' && <section className="section category-section" id="categories">
