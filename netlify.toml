@@ -1,0 +1,14 @@
+# Netlify deploy previews for NUSQRA. The app lives in nusqra-starter/.
+[build]
+  base = "nusqra-starter"
+  command = "npm install --no-audit --no-fund && npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# Single-page app: send every path to index.html.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

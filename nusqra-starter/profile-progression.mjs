@@ -1,25 +1,17 @@
-export const maxProfileLevel = 50;
-
-export const frameMilestones = [
-  {level: 1, tier: 'bronze', names: ['Bronze', 'برونزي']},
-  {level: 4, tier: 'silver', names: ['Silver', 'فضي']},
-  {level: 7, tier: 'gold', names: ['Gold', 'ذهبي']},
-  {level: 15, tier: 'diamond', names: ['Diamond', 'ماسي']},
-  {level: 25, tier: 'emerald', names: ['Emerald', 'زمردي']},
+// Seller levels, based on completed projects as the professional.
+export const sellerLevels = [
+  {orders: 0, tier: 'new', names: ['New', 'مبتدئ']},
+  {orders: 5, tier: 'level1', names: ['Level 1', 'المستوى 1']},
+  {orders: 20, tier: 'level2', names: ['Level 2', 'المستوى 2']},
+  {orders: 50, tier: 'top', names: ['Top Rated', 'النخبة']},
 ];
 
-export const starMilestones = [1, 5, 15, 25, 30, 40, 50];
-
-export function profileProgress(completedTasks) {
-  const tasks = Number(completedTasks);
-  if (completedTasks == null || !Number.isSafeInteger(tasks) || tasks < 0) return null;
-
-  const level = Math.min(maxProfileLevel, tasks);
-  return {
-    tasks,
-    level,
-    frame: frameMilestones.reduce((frame, milestone) => milestone.level <= level ? milestone : frame, null),
-    stars: starMilestones.filter(milestone => milestone <= level).length,
-    trusted: level === maxProfileLevel,
-  };
+export function profileProgress(completedProjects) {
+  const orders = Number(completedProjects);
+  if (completedProjects == null || !Number.isSafeInteger(orders) || orders < 0) return null;
+  const index = sellerLevels.findLastIndex(level => orders >= level.orders);
+  return {orders, level: sellerLevels[index], next: sellerLevels[index + 1] ?? null};
 }
+
+// Frames awarded by staff are stored under the older tier names.
+export const staffFrameTiers = {bronze: 'new', silver: 'level1', gold: 'level2', diamond: 'top', emerald: 'top'};
